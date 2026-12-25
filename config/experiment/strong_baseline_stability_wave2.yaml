@@ -1,0 +1,45 @@
+protocol:
+  id: strong_baseline_stability_wave2
+  parent_protocol: strong_baseline_fair_tuning_v1
+  phase: B
+  evaluation: validation_only
+  method: data_aware_bilstm
+  additional_seeds: [123, 456]
+  reuse_phase_a_seed: 42
+  compare: [base, selected_candidate]
+  artifact_root: results/artifacts/strong_baseline_stability_wave2
+  test_set_used: false
+
+selection_source:
+  phase_a_rows: 80
+  selected_pairs: 4
+  selection_csv_sha256: e92fc67159faa50bf672aac3dde67fc1fdeac513e3ef3873cdf6d38ab4352dbe
+  selector_code_commit: a89593c
+
+selected_pairs:
+  bpic2012:
+    configuration: mono_x1_bound_x1
+    mono_multiplier: 1.0
+    bound_multiplier: 1.0
+    lambda_mono: 0.00799
+    lambda_bound: 0.04271
+  helpdesk:
+    configuration: mono_x4_bound_x4
+    mono_multiplier: 4.0
+    bound_multiplier: 4.0
+    lambda_mono: 0.07060
+    lambda_bound: 0.08320
+  bpic2017:
+    configuration: mono_x0p25_bound_x4
+    mono_multiplier: 0.25
+    bound_multiplier: 4.0
+    lambda_mono: 0.00200
+    lambda_bound: 0.32000
+  sepsis_cases:
+    configuration: mono_x1_bound_x4
+    mono_multiplier: 1.0
+    bound_multiplier: 4.0
+    lambda_mono: 0.00123
+    lambda_bound: 0.06324
+
+expected_new_runs: 16

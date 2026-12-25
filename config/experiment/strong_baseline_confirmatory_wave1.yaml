@@ -1,0 +1,27 @@
+protocol:
+  id: strong_baseline_confirmatory_wave1
+  parent_protocol: strong_baseline_fair_tuning_v1
+  phase: C
+  evaluation: test_after_validation_checkpoint_selection
+  method: process_transformer
+  seeds: [42, 123, 456, 789, 2024]
+  compare: [base, selected_candidate]
+  artifact_root: results/artifacts/strong_baseline_confirmatory_wave1
+  constraint_weights_locked_before_test: true
+  test_results_used_for_selection: false
+
+stability_source:
+  wave: strong_baseline_stability_wave1
+  passed_pairs: 1
+  failed_pairs_excluded: [bpic2012, sepsis_cases]
+  phase_a_negative_pairs_excluded: [bpic2017]
+
+selected_pairs:
+  helpdesk:
+    configuration: mono_x4_bound_x4
+    mono_multiplier: 4.0
+    bound_multiplier: 4.0
+    lambda_mono: 0.07060
+    lambda_bound: 0.08320
+
+expected_runs: 10

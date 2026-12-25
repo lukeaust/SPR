@@ -1,0 +1,8 @@
+dataset_name: BPIC2017Offers.xes
+event_attributes: []
+event_num_att: []
+case_attributes: []
+case_num_att: []
+train_val_test_ratio: [0.70, 0.15, 0.15]
+target_normalization: true
+

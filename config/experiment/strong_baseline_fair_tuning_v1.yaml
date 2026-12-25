@@ -1,0 +1,92 @@
+method:
+  name: SPR
+  expansion: Soft-Prior Regularization
+  task: business process remaining time prediction
+
+protocol:
+  id: strong_baseline_fair_tuning_v1
+  question: can validation-calibrated SPR improve two strong differentiable baselines
+  split: sorted_case_id_70_15_15
+  datasets: [bpic2012, helpdesk, bpic2017, sepsis_cases]
+  selected_methods: [process_transformer, data_aware_bilstm]
+  tuning_seed: 42
+  stability_seeds: [42, 123, 456]
+  confirmatory_seeds: [42, 123, 456, 789, 2024]
+  epochs: 50
+  patience: 10
+  batch_size: 256
+  learning_rate: 0.001
+  task_loss: l1_normalized_remaining_time
+  optimizer: adam
+  checkpoint_selection: minimum_validation_mae
+  warmup_epochs: 5
+  max_grad_norm: 1.0
+  mono_p: 1
+  bound_p: 1
+  bound_z: 1.0
+  data_dir: data/processed
+  artifact_root: results/artifacts/strong_baseline_fair_tuning_v1
+
+selection_basis:
+  source_table: results/tables/local_external_baselines.csv
+  source_seed: 42
+  metric: mae_days
+  rule: top_two_average_rank_across_four_datasets_among_differentiable_local_baselines
+  process_transformer_average_rank: 1.25
+  data_aware_bilstm_average_rank: 1.75
+  excluded:
+    xgboost: non_differentiable_current_soft_loss_not_applicable
+    pgtnet: not_available_under_the_same_four_dataset_protocol
+
+architectures:
+  process_transformer:
+    embedding_dim: 36
+    hidden_dim: 64
+    n_heads: 4
+    n_layers: 2
+    dropout: 0.1
+    max_seq_len: 200
+  data_aware_bilstm:
+    embedding_dim: 50
+    hidden_dim: 100
+    n_layers: 2
+    dropout: 0.2
+
+source_constraint_weights:
+  bpic2012: {lambda_mono: 0.00799, lambda_bound: 0.04271}
+  helpdesk: {lambda_mono: 0.01765, lambda_bound: 0.02080}
+  bpic2017: {lambda_mono: 0.00800, lambda_bound: 0.08000}
+  sepsis_cases: {lambda_mono: 0.00123, lambda_bound: 0.01581}
+
+tuning:
+  evaluation: validation_only
+  lambda_mono_multipliers: [0.25, 1.0, 4.0]
+  lambda_bound_multipliers: [0.25, 1.0, 4.0]
+  include_base: true
+  grid_runs_per_method_dataset: 10
+  same_grid_and_budget_for_every_method_dataset: true
+  test_set_used_for_selection: false
+
+selection_rule:
+  primary_metric: validation_mae_days
+  candidate_must_not_exceed_base_mae: true
+  mechanism_total_magnitude_tolerance_ratio: 1.01
+  at_least_one_mechanism_relative_improvement: 0.01
+  zero_floor_tolerance_days_per_1k: 0.0
+  tie_breaker: smaller_sum_of_constraint_weights
+  no_eligible_candidate: record_negative_and_do_not_run_confirmatory_test_for_that_pair
+
+stability_gate:
+  evaluation: validation_only
+  seeds: [42, 123, 456]
+  compare: [base, selected_candidate]
+  rule: selected_candidate_mean_validation_mae_not_above_base_and_mechanism_rule_retained
+
+confirmatory:
+  evaluation: test
+  compare: [base, selected_candidate]
+  seeds: [42, 123, 456, 789, 2024]
+  primary_metric: mae_days
+  secondary_metrics: [rmse_days, temporal_violation_total_days_per_1k_pairs, boundary_excess_total_days_per_1k_samples]
+  constraint_weights_locked_before_test: true
+  negative_and_mixed_results_retained: true

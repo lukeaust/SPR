@@ -1,0 +1,34 @@
+protocol:
+  id: strong_baseline_confirmatory_wave2
+  parent_protocol: strong_baseline_fair_tuning_v1
+  phase: C
+  evaluation: test_after_validation_checkpoint_selection
+  method: data_aware_bilstm
+  seeds: [42, 123, 456, 789, 2024]
+  compare: [base, selected_candidate]
+  artifact_root: results/artifacts/strong_baseline_confirmatory_wave2
+  constraint_weights_locked_before_test: true
+  test_results_used_for_selection: false
+
+stability_source:
+  wave: strong_baseline_stability_wave2
+  validation_seeds: [42, 123, 456]
+  passed_pairs: [bpic2012, sepsis_cases]
+  failed_pairs_excluded: [helpdesk, bpic2017]
+  gate_audit_sha256: bb27076b2acf3d1d57b6162c1869cf660181eec7b5f92ac536db72e7f09866ed
+
+selected_pairs:
+  bpic2012:
+    configuration: mono_x1_bound_x1
+    mono_multiplier: 1.0
+    bound_multiplier: 1.0
+    lambda_mono: 0.00799
+    lambda_bound: 0.04271
+  sepsis_cases:
+    configuration: mono_x1_bound_x4
+    mono_multiplier: 1.0
+    bound_multiplier: 4.0
+    lambda_mono: 0.00123
+    lambda_bound: 0.06324
+
+expected_runs: 20
